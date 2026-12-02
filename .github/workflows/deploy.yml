@@ -1,0 +1,36 @@
+name: Deploy to GitHub Pages
+
+# Every push to main builds the site and puts the result on the gh-pages
+# branch, which GitHub Pages serves at
+# https://ubik0914.github.io/react-github-pages/.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # A 404.html that is the app itself, so a reload on any path still
+      # lands on the page instead of GitHub's error.
+      - run: cp dist/index.html dist/404.html
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          force_orphan: true

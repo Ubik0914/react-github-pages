@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+/* ── Tokens ────────────────────────────────────────────────────────────
+   Neutrals, one red accent, and a glass material — the same values as
+   the homepage this catalogue came from, so it looks the same here. The
+   theme lives on <html data-theme>, set before the first paint by the
+   inline script in index.html. */
+:root {
+  --zen-bg: #f7f7f8;
+  --zen-bg-elevated: #ffffff;
+  --zen-fg: #18181b;
+  --zen-fg-dim: #52525b;
+  --zen-muted: #8a8a93;
+  --zen-border: rgba(24, 24, 27, 0.09);
+  --zen-card-tint: #ffffff;
+  --zen-card-tint-hover: #ffffff;
+  --zen-selection: rgba(225, 29, 72, 0.18);
+  --zen-code-bg: #f0f0f2;
+  --zen-accent: #e11d48;
+  --zen-accent-hover: #be123c;
+  --zen-accent-fg: #ffffff;
+  --zen-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 12px 28px -16px rgba(24, 24, 27, 0.18);
+  --zen-shadow-hover: 0 4px 10px rgba(24, 24, 27, 0.06), 0 22px 40px -18px rgba(24, 24, 27, 0.25);
+
+  --ws-tint: rgb(255 255 255 / 0.66);
+  --ws-rim: rgba(24, 24, 27, 0.08);
+  --ws-edge: rgba(255, 255, 255, 0.9);
+  --ws-lift: 0 1px 1px -0.5px rgb(0 0 0 / 0.06), 0 10px 30px -12px rgb(0 0 0 / 0.18);
+  --ws-glow: rgba(225, 29, 72, 0.08);
+  --ws-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ws-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ws-blur: blur(22px) saturate(180%);
+  --font-jetbrains: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+:root[data-theme="dark"] {
+  --zen-bg: #0c0c0f;
+  --zen-bg-elevated: #141418;
+  --zen-fg: #f4f4f5;
+  --zen-fg-dim: #c4c4cc;
+  --zen-muted: #8b8b95;
+  --zen-border: rgba(255, 255, 255, 0.08);
+  --zen-card-tint: #141418;
+  --zen-card-tint-hover: #18181d;
+  --zen-selection: rgba(248, 113, 113, 0.28);
+  --zen-code-bg: rgba(255, 255, 255, 0.06);
+  --zen-accent: #fb7185;
+  --zen-accent-hover: #fda4af;
+  --zen-accent-fg: #0c0c0f;
+  --zen-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -16px rgba(0, 0, 0, 0.6);
+  --zen-shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.4), 0 22px 40px -18px rgba(0, 0, 0, 0.7);
+
+  --ws-tint: rgb(22 22 27 / 0.6);
+  --ws-rim: rgba(255, 255, 255, 0.08);
+  --ws-edge: rgba(255, 255, 255, 0.1);
+  --ws-lift: 0 1px 1px -0.5px rgb(0 0 0 / 0.5), 0 12px 34px -12px rgb(0 0 0 / 0.7);
+  --ws-glow: rgba(251, 113, 133, 0.1);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+html,
+body {
+  min-height: 100%;
+  color: var(--zen-fg);
+  font-family:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background-color: var(--zen-bg);
+  background-image: radial-gradient(1100px 520px at 85% -12%, var(--ws-glow), transparent 70%);
+  background-attachment: fixed;
+}
+::selection {
+  background: var(--zen-selection);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Glass. The unprefixed backdrop-filter sits inside @supports on purpose:
+   written plainly, the CSS pipeline keeps only the -webkit- form, which
+   Chrome ignores. */
+.ws-glass {
+  background-color: var(--ws-tint);
+  -webkit-backdrop-filter: var(--ws-blur);
+  border: 1px solid var(--ws-rim);
+  box-shadow:
+    inset 0 1px 0 var(--ws-edge),
+    var(--ws-lift);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .ws-glass,
+  .ws-top[data-scrolled] {
+    backdrop-filter: var(--ws-blur);
+  }
+}
+
+@keyframes wsRise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(6px);
+  }
+}
+@keyframes wsFromLeft {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+
+/* The bar across the top. */
+.ws-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: calc(56px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+.ws-top[data-scrolled] {
+  background-color: color-mix(in srgb, var(--zen-bg) 72%, transparent);
+  -webkit-backdrop-filter: var(--ws-blur);
+  box-shadow: 0 1px 0 var(--zen-border);
+}
+.ws-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--zen-accent), color-mix(in srgb, var(--zen-accent) 40%, #f59e0b));
+  transition: transform 120ms linear;
+}
+.ws-iconbtn {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 17px;
+  color: var(--zen-fg-dim);
+  transition:
+    background-color 150ms ease,
+    scale 260ms var(--ws-spring);
+}
+.ws-iconbtn:hover {
+  background: color-mix(in srgb, var(--zen-fg) 7%, transparent);
+}
+.ws-iconbtn:active {
+  scale: 0.88;
+}
+.ws-spin-in {
+  display: inline-block;
+  animation: wsSpinIn 620ms var(--ws-spring) backwards;
+}
+@keyframes wsSpinIn {
+  from {
+    rotate: -120deg;
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+/* Notices along the top. */
+.ws-toasts {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 90;
+  display: flex;
+  width: min(92vw, 380px);
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.ws-toast {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  padding: 8px 16px 8px 8px;
+  font-size: 13.5px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  animation: wsToastIn 640ms var(--ws-spring) backwards;
+  transition:
+    transform 280ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 280ms ease;
+}
+@keyframes wsToastIn {
+  from {
+    opacity: 0;
+    translate: 0 -130%;
+    scale: 0.85;
+  }
+}
+.ws-toast-icon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--zen-accent);
+  font-size: 12px;
+  color: var(--zen-accent-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
