@@ -75,32 +75,39 @@ export default function Catalog() {
     );
   }, []);
 
-  // Which component is being read, for the table of contents.
+  // Where the reader is: the last group, and the last component, whose top
+  // has passed a line just under the bar along the top. Worked out from the
+  // positions themselves on every frame the page moves, so it is always the
+  // one actually there — never a guess pieced together from which items
+  // happened to cross an edge in the last batch of observer reports.
   useEffect(() => {
-    const items = [...document.querySelectorAll<HTMLElement>(".uc-item")];
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setActiveItem(hit.target.id);
-      },
-      { rootMargin: "-100px 0px -55% 0px" },
-    );
-    items.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, []);
-
-  // Which category is on screen, for the bar along the top.
-  useEffect(() => {
-    const els = CATEGORIES.map(([id]) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setActive(hit.target.id);
-      },
-      { rootMargin: "-120px 0px -60% 0px" },
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    const LINE = 140;
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      let sec = CATEGORIES[0][0] as string;
+      for (const [id] of CATEGORIES) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= LINE) sec = id;
+      }
+      let item: string | null = null;
+      for (const el of document.querySelectorAll<HTMLElement>(`#${sec} .uc-item`)) {
+        if (el.getBoundingClientRect().top <= LINE) item = el.id;
+      }
+      setActive(sec);
+      setActiveItem(item ?? document.querySelector<HTMLElement>(`#${sec} .uc-item`)?.id ?? null);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   // Optimistic highlight: a press marks its target at once, before the page
@@ -111,8 +118,11 @@ export default function Catalog() {
   const pinTimer = useRef<number | null>(null);
   const pinRelease = useRef<(() => void) | null>(null);
   function go(section: string, item: string | null) {
+    // A group pressed is marked at its first component, which is where the
+    // reader will be once the page arrives — so the bar moves there once.
+    const mark = item ?? document.querySelector<HTMLElement>(`#${section} .uc-item`)?.id ?? null;
     if (pinRelease.current) removeEventListener("scroll", pinRelease.current);
-    setPin({ active: section, item });
+    setPin({ active: section, item: mark });
     jump(item ?? section);
     const release = () => {
       if (pinTimer.current) window.clearTimeout(pinTimer.current);
@@ -212,7 +222,7 @@ function Toc({
   const activeItem = pin ? pin.item : settled.item;
 
   // The bar sits on the active component's row (or the group's, before one
-  // is reached), measured after the groups have finished opening.
+  // is reached). The contents scroll only when that row is near their edge.
   useEffect(() => {
     const measure = () => {
       const root = box.current;
@@ -227,9 +237,9 @@ function Toc({
       const cs = root.scrollTop;
       if (r.top < b.top + 40 || r.bottom > b.bottom - 40) root.scrollTo({ top: cs + (r.top - b.top) - b.height / 3, behavior: "smooth" });
     };
-    measure();
-    const t = window.setTimeout(measure, 460);
-    return () => window.clearTimeout(t);
+    // After the open group has been laid out, once.
+    const raf = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(raf);
   }, [active, activeItem, toc]);
 
   return (

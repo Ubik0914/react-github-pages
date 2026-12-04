@@ -56,8 +56,10 @@
   width: 2px;
   border-radius: 2px;
   background: var(--zen-accent);
+  /* Straight to its row and stops there: a spring would carry it past the
+     row and back. */
   transition:
-    transform 420ms var(--ws-spring),
+    transform 360ms var(--ws-ease),
     height 300ms var(--ws-ease);
 }
 .uc-toc-sec {
@@ -84,17 +86,21 @@
 .uc-toc-sec[data-active] .uc-toc-no {
   color: var(--zen-accent);
 }
+/* Opens and shuts at once, not over time: a list whose height is still
+   changing gives the bar and the contents' own scroll a position that is
+   about to be wrong, and they chase it — down to the bottom of the group,
+   then back up. The names fade in instead. */
 .uc-toc-fold {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 420ms var(--ws-ease),
-    opacity 300ms ease;
+  display: none;
 }
 .uc-toc-fold[data-open] {
-  grid-template-rows: 1fr;
-  opacity: 1;
+  display: block;
+  animation: ucTocIn 320ms ease backwards;
+}
+@keyframes ucTocIn {
+  from {
+    opacity: 0;
+  }
 }
 .uc-toc-item {
   display: block;
