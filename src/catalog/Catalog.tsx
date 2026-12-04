@@ -26,10 +26,19 @@ const CATEGORIES = [
   ["style", "用語"],
 ] as const;
 
+/**
+ * Move the page — and only the page — to a section or a component.
+ *
+ * The target's position is worked out and handed to window.scrollTo rather
+ * than asking the element to scrollIntoView: that call also scrolls every
+ * scrollable thing around the element, and on a phone it could carry the
+ * page somewhere other than where the press asked to go.
+ */
 function jump(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - margin, behavior: "smooth" });
   el.classList.remove("uc-flash");
   void el.offsetWidth;
   el.classList.add("uc-flash");
@@ -121,7 +130,11 @@ export default function Catalog() {
 
   // Keep the active chip in view in the strip.
   useEffect(() => {
-    document.querySelector(`[data-cat="${shownActive}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    // Sideways inside the strip only; never the page.
+    const chip = document.querySelector<HTMLElement>(`[data-cat="${shownActive}"]`);
+    const strip = chip?.parentElement;
+    if (!chip || !strip) return;
+    strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: "smooth" });
   }, [shownActive]);
 
   return (
