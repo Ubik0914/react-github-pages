@@ -47,7 +47,7 @@
 }
 .uc-section-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 14px;
   margin-bottom: 18px;
   border-bottom: 1px solid var(--zen-border);
@@ -65,12 +65,6 @@
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.01em;
-}
-.uc-section-en {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--zen-muted);
 }
 .uc-items {
   display: grid;
