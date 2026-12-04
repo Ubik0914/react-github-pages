@@ -94,18 +94,43 @@ export default function Catalog() {
     return () => io.disconnect();
   }, []);
 
+  // Optimistic highlight: a press marks its target at once, before the page
+  // has scrolled there, and the groups passed on the way do not light up.
+  // The mark is let go a beat after the scroll stops, when what is on screen
+  // has caught up with it.
+  const [pin, setPin] = useState<{ active: string; item: string | null } | null>(null);
+  const pinTimer = useRef<number | null>(null);
+  const pinRelease = useRef<(() => void) | null>(null);
+  function go(section: string, item: string | null) {
+    if (pinRelease.current) removeEventListener("scroll", pinRelease.current);
+    setPin({ active: section, item });
+    jump(item ?? section);
+    const release = () => {
+      if (pinTimer.current) window.clearTimeout(pinTimer.current);
+      pinTimer.current = window.setTimeout(() => {
+        removeEventListener("scroll", release);
+        pinRelease.current = null;
+        setPin(null);
+      }, 250);
+    };
+    pinRelease.current = release;
+    addEventListener("scroll", release, { passive: true });
+    release();
+  }
+  const shownActive = pin?.active ?? active;
+
   // Keep the active chip in view in the strip.
   useEffect(() => {
-    document.querySelector(`[data-cat="${active}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-  }, [active]);
+    document.querySelector(`[data-cat="${shownActive}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [shownActive]);
 
   return (
     <div className="uc uc-layout">
-      <Toc toc={toc} active={active} activeItem={activeItem} />
+      <Toc toc={toc} active={active} activeItem={activeItem} pin={pin} onGo={go} />
       <div className="min-w-0">
       <nav className="uc-catnav ws-glass" aria-label="分類">
         {CATEGORIES.map(([id, label], i) => (
-          <button key={id} type="button" data-cat={id} data-active={active === id || undefined} onClick={() => jump(id)}>
+          <button key={id} type="button" data-cat={id} data-active={shownActive === id || undefined} onClick={() => go(id, null)}>
             <span className="tabular-nums opacity-50">{String(i + 1).padStart(2, "0")}</span> {label}
           </button>
         ))}
@@ -131,7 +156,19 @@ export default function Catalog() {
  * the reader stopped on opened out to its components, and a bar that slides
  * to the component there. A press jumps there.
  */
-function Toc({ toc, active: liveActive, activeItem: liveItem }: { toc: TocSection[]; active: string; activeItem: string | null }) {
+function Toc({
+  toc,
+  active: liveActive,
+  activeItem: liveItem,
+  pin,
+  onGo,
+}: {
+  toc: TocSection[];
+  active: string;
+  activeItem: string | null;
+  pin: { active: string; item: string | null } | null;
+  onGo: (section: string, item: string | null) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
 
@@ -157,8 +194,9 @@ function Toc({ toc, active: liveActive, activeItem: liveItem }: { toc: TocSectio
       if (timer.current) window.clearTimeout(timer.current);
     };
   }, [liveActive, liveItem]);
-  const active = settled.active;
-  const activeItem = settled.item;
+  // A press is shown straight away; otherwise, where the reader stopped.
+  const active = pin?.active ?? settled.active;
+  const activeItem = pin ? pin.item : settled.item;
 
   // The bar sits on the active component's row (or the group's, before one
   // is reached), measured after the groups have finished opening.
@@ -189,7 +227,7 @@ function Toc({ toc, active: liveActive, activeItem: liveItem }: { toc: TocSectio
           const open = sec.id === active;
           return (
             <div key={sec.id}>
-              <button type="button" data-toc-sec={sec.id} className="uc-toc-sec" data-active={open || undefined} onClick={() => jump(sec.id)}>
+              <button type="button" data-toc-sec={sec.id} className="uc-toc-sec" data-active={open || undefined} onClick={() => onGo(sec.id, null)}>
                 <span className="uc-toc-no">{String(i + 1).padStart(2, "0")}</span>
                 {sec.label}
               </button>
@@ -202,7 +240,7 @@ function Toc({ toc, active: liveActive, activeItem: liveItem }: { toc: TocSectio
                       data-toc-item={it.id}
                       className="uc-toc-item"
                       data-active={it.id === activeItem || undefined}
-                      onClick={() => jump(it.id)}
+                      onClick={() => onGo(sec.id, it.id)}
                     >
                       {it.label}
                     </button>
