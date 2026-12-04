@@ -269,7 +269,7 @@ function Heatmap() {
   const [tip, setTip] = useState<{ i: number; v: number } | null>(null);
   return (
     <div className="p-4">
-      <div className="grid grid-flow-col grid-rows-7 gap-[3px] [grid-auto-columns:minmax(0,1fr)]">
+      <div className="grid max-w-[400px] grid-flow-col grid-rows-7 gap-[3px] [grid-auto-columns:minmax(0,1fr)]">
         {cells.map((v, i) => (
           <span
             key={i}
@@ -419,7 +419,7 @@ export default function DataSection() {
       <Item en="Tree View" ja="ツリービュー" desc="フォルダのように入れ子になった項目を、開け閉めしながらたどる表示。" h={240}>
         <TreeView />
       </Item>
-      <Item en="Heatmap" ja="ヒートマップ" desc="数の多さを色の濃さで並べた表。偏りや流れがひと目で分かる。" h={210}>
+      <Item en="Heatmap" ja="ヒートマップ" desc="数の多さを色の濃さで並べた表。偏りや流れがひと目で分かる。" h={240}>
         <Heatmap />
       </Item>
       <Item en="Sparkline" ja="スパークライン" desc="軸も目盛りも省いた、文中に収まる小さな折れ線。傾向だけを伝える。" h={200}>

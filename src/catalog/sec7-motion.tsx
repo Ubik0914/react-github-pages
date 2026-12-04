@@ -138,7 +138,7 @@ function SharedElement() {
       <div className="grid grid-cols-3 gap-2">
         {hues.map((h, i) => (
           <button key={h} type="button" onClick={(e) => show(i, e.currentTarget)} style={{ opacity: open === i ? 0 : 1 }}>
-            <Pic hue={h} className="aspect-[4/5] rounded-xl" />
+            <Pic hue={h} className="h-32 rounded-xl" />
           </button>
         ))}
       </div>

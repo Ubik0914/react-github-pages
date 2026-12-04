@@ -28,9 +28,9 @@ function BottomSheet() {
           <span />
         </div>
         <p className="mb-3 text-sm font-semibold">共有</p>
-        <div className="grid grid-cols-4 gap-3">
+        <div className="flex flex-wrap gap-4">
           {[350, 200, 140, 40].map((h) => (
-            <Pic key={h} hue={h} className="aspect-square rounded-2xl" />
+            <Pic key={h} hue={h} className="size-12 shrink-0 rounded-2xl" />
           ))}
         </div>
       </div>
@@ -230,7 +230,7 @@ function Lightbox() {
   }, [from]);
   return (
     <div ref={stage} className="relative h-full p-4">
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid max-w-[300px] grid-cols-4 gap-2">
         {hues.map((h, i) => (
           <button
             key={h}
@@ -425,7 +425,7 @@ export default function OverlaySection() {
       <Item en="Context Menu" ja="コンテキストメニュー" desc="右クリックや長押しで、その場所に出る操作の一覧。押した対象に合わせた操作だけを出す。">
         <ContextMenu />
       </Item>
-      <Item en="Command Palette" ja="コマンドパレット" desc="キーボードで呼び出し、文字を打って操作を探して実行する入力欄。メニューを辿らずに済む。" h={260}>
+      <Item en="Command Palette" ja="コマンドパレット" desc="キーボードで呼び出し、文字を打って操作を探して実行する入力欄。メニューを辿らずに済む。" h={320}>
         <CommandPalette />
       </Item>
     </Section>
