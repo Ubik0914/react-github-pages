@@ -35,7 +35,7 @@ export default function App() {
   return (
     <>
       <header className="ws-top" data-scrolled={scrolled || undefined}>
-        <div className="mx-auto flex h-full max-w-[860px] items-center gap-3 px-4">
+        <div className="mx-auto flex h-full max-w-[760px] items-center gap-3 px-5 md:px-8 lg:max-w-[1080px]">
           <h1 className="sr-only">UI コンポーネント</h1>
           <span className="flex-1" />
           <button type="button" onClick={onTheme} className="ws-iconbtn" aria-label={theme === "dark" ? "ライトにする" : "ダークにする"}>
@@ -46,7 +46,7 @@ export default function App() {
         </div>
         <span className="ws-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden />
       </header>
-      <main className="mx-auto max-w-[760px] px-5 pt-4 md:px-8">
+      <main className="mx-auto max-w-[760px] px-5 pt-4 md:px-8 lg:max-w-[1080px]">
         <Catalog />
       </main>
       <Toasts />

@@ -13,6 +13,108 @@
 }
 
 /* ── Frame ───────────────────────────────────────────────────────────── */
+/* Wide screens: the anchor navigation on the left, the catalogue beside it.
+   Narrow ones keep the strip of groups along the top instead. */
+.uc-toc {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .uc-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+    overflow-x: visible;
+  }
+  .uc-layout .uc-catnav {
+    display: none;
+  }
+  .uc-toc {
+    position: sticky;
+    top: calc(72px + env(safe-area-inset-top));
+    display: block;
+    align-self: start;
+    height: calc(100dvh - 96px);
+  }
+}
+.uc-toc-inner {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--zen-border);
+  padding: 4px 0 40px;
+  scrollbar-width: none;
+}
+.uc-toc-bar {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--zen-accent);
+  transition:
+    transform 420ms var(--ws-spring),
+    height 300ms var(--ws-ease);
+}
+.uc-toc-sec {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zen-fg-dim);
+  transition: color 200ms ease;
+}
+.uc-toc-sec[data-active] {
+  color: var(--zen-fg);
+}
+.uc-toc-no {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10.5px;
+  color: var(--zen-muted);
+  transition: color 200ms ease;
+}
+.uc-toc-sec[data-active] .uc-toc-no {
+  color: var(--zen-accent);
+}
+.uc-toc-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 420ms var(--ws-ease),
+    opacity 300ms ease;
+}
+.uc-toc-fold[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.uc-toc-item {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 12px 4px 31px;
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--zen-muted);
+  transition:
+    color 200ms ease,
+    translate 300ms var(--ws-ease);
+}
+.uc-toc-item:hover {
+  color: var(--zen-fg);
+}
+.uc-toc-item[data-active] {
+  color: var(--zen-accent);
+  font-weight: 600;
+  translate: 3px 0;
+}
+
 .uc-catnav {
   position: sticky;
   top: calc(64px + env(safe-area-inset-top));

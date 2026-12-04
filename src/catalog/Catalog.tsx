@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./catalog.css";
 import OverlaySection from "./sec1-overlay";
 import NavSection from "./sec2-nav";
@@ -41,8 +41,44 @@ function jump(id: string) {
  * each comes with the thing itself to try, so the name sticks to a feeling
  * in the hand rather than to a definition.
  */
+type TocSection = { id: string; label: string; items: { id: string; label: string }[] };
+
 export default function Catalog() {
   const [active, setActive] = useState<string>("overlay");
+  const [activeItem, setActiveItem] = useState<string | null>(null);
+  const [toc, setToc] = useState<TocSection[]>([]);
+
+  // The table of contents is read off the page itself, so it can never
+  // disagree with the sections and names that are actually there.
+  useEffect(() => {
+    setToc(
+      CATEGORIES.map(([id]) => {
+        const sec = document.getElementById(id);
+        return {
+          id,
+          label: sec?.querySelector(".uc-section-title")?.textContent ?? id,
+          items: [...(sec?.querySelectorAll<HTMLElement>(".uc-item") ?? [])].map((it) => ({
+            id: it.id,
+            label: it.querySelector(".uc-item-name")?.textContent ?? it.id,
+          })),
+        };
+      }),
+    );
+  }, []);
+
+  // Which component is being read, for the table of contents.
+  useEffect(() => {
+    const items = [...document.querySelectorAll<HTMLElement>(".uc-item")];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (hit) setActiveItem(hit.target.id);
+      },
+      { rootMargin: "-100px 0px -55% 0px" },
+    );
+    items.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
 
   // Which category is on screen, for the bar along the top.
   useEffect(() => {
@@ -64,7 +100,9 @@ export default function Catalog() {
   }, [active]);
 
   return (
-    <div className="uc">
+    <div className="uc uc-layout">
+      <Toc toc={toc} active={active} activeItem={activeItem} />
+      <div className="min-w-0">
       <nav className="uc-catnav ws-glass" aria-label="分類">
         {CATEGORIES.map(([id, label], i) => (
           <button key={id} type="button" data-cat={id} data-active={active === id || undefined} onClick={() => jump(id)}>
@@ -83,6 +121,73 @@ export default function Catalog() {
       <DataSection />
       <MobileSection />
       <StyleSection />
+      </div>
     </div>
+  );
+}
+
+/**
+ * Anchor navigation down the left on a wide screen: the ten groups, the one
+ * being read opened out to its components, and a bar that slides to the
+ * component on screen. A press jumps there.
+ */
+function Toc({ toc, active, activeItem }: { toc: TocSection[]; active: string; activeItem: string | null }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
+
+  // The bar sits on the active component's row (or the group's, before one
+  // is reached), measured after the groups have finished opening.
+  useEffect(() => {
+    const measure = () => {
+      const root = box.current;
+      if (!root) return;
+      const row =
+        (activeItem && root.querySelector<HTMLElement>(`[data-toc-item="${activeItem}"]`)) ||
+        root.querySelector<HTMLElement>(`[data-toc-sec="${active}"]`);
+      if (!row) return setBar(null);
+      const r = row.getBoundingClientRect();
+      const b = root.getBoundingClientRect();
+      setBar({ top: r.top - b.top + root.scrollTop, height: r.height });
+      const cs = root.scrollTop;
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) root.scrollTo({ top: cs + (r.top - b.top) - b.height / 3, behavior: "smooth" });
+    };
+    measure();
+    const t = window.setTimeout(measure, 460);
+    return () => window.clearTimeout(t);
+  }, [active, activeItem, toc]);
+
+  return (
+    <aside className="uc-toc" aria-label="目次">
+      <div ref={box} className="uc-toc-inner">
+        {bar && <span className="uc-toc-bar" style={{ transform: `translateY(${bar.top}px)`, height: bar.height }} aria-hidden />}
+        {toc.map((sec, i) => {
+          const open = sec.id === active;
+          return (
+            <div key={sec.id}>
+              <button type="button" data-toc-sec={sec.id} className="uc-toc-sec" data-active={open || undefined} onClick={() => jump(sec.id)}>
+                <span className="uc-toc-no">{String(i + 1).padStart(2, "0")}</span>
+                {sec.label}
+              </button>
+              <div className="uc-toc-fold" data-open={open || undefined}>
+                <div className="min-h-0 overflow-hidden">
+                  {sec.items.map((it) => (
+                    <button
+                      key={it.id}
+                      type="button"
+                      data-toc-item={it.id}
+                      className="uc-toc-item"
+                      data-active={it.id === activeItem || undefined}
+                      onClick={() => jump(it.id)}
+                    >
+                      {it.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </aside>
   );
 }
