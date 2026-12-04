@@ -7,6 +7,10 @@
    rule would beat every utility whatever its specificity. */
 @layer components {
 .uc {
+  /* The browser's scroll anchoring would nudge the page when a demo below
+     the fold is built; the frames have fixed heights, so it has nothing to
+     protect here and only gets in the way of a jump. */
+  overflow-anchor: none;
   --uc-r: 16px;
   padding-bottom: 40px;
   overflow-x: clip;
