@@ -81,7 +81,9 @@ export function Item({
   h?: number;
   children: ReactNode;
 }) {
-  const { ref, seen } = useSeen<HTMLElement>();
+  // Built well before it reaches the screen, so a jump never lands on an
+  // empty frame still filling in.
+  const { ref, seen } = useSeen<HTMLElement>("1200px");
   return (
     <article ref={ref} id={slug(en)} className="uc-item" data-seen={seen || undefined}>
       <div className="uc-item-head">
