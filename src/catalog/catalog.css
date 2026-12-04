@@ -415,6 +415,25 @@
   }
 }
 
+/* Anything that opens on top of a demo stays inside its frame: at most the
+   frame's height less a margin, scrolling inside itself past that. */
+.uc-sheet,
+.uc-modal,
+.uc-cmd,
+.uc-drawer,
+.uc-mega,
+.uc-fullover {
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.uc-dropdown,
+.uc-menu {
+  max-height: 150px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* ── 1. Overlay ──────────────────────────────────────────────────────── */
 .uc-scrim {
   position: absolute;
