@@ -128,12 +128,37 @@ export default function Catalog() {
 
 /**
  * Anchor navigation down the left on a wide screen: the ten groups, the one
- * being read opened out to its components, and a bar that slides to the
- * component on screen. A press jumps there.
+ * the reader stopped on opened out to its components, and a bar that slides
+ * to the component there. A press jumps there.
  */
-function Toc({ toc, active, activeItem }: { toc: TocSection[]; active: string; activeItem: string | null }) {
+function Toc({ toc, active: liveActive, activeItem: liveItem }: { toc: TocSection[]; active: string; activeItem: string | null }) {
   const box = useRef<HTMLDivElement>(null);
   const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
+
+  // Follow the reader only once the page has stopped moving. While it
+  // scrolls, the groups stay as they are instead of opening and shutting
+  // one after another; a beat after it stops, the group under the reader
+  // opens and the bar moves to the component there.
+  const [settled, setSettled] = useState({ active: liveActive, item: liveItem });
+  const live = useRef({ active: liveActive, item: liveItem });
+  const timer = useRef<number | null>(null);
+  useEffect(() => {
+    live.current = { active: liveActive, item: liveItem };
+  }, [liveActive, liveItem]);
+  useEffect(() => {
+    const settle = () => {
+      if (timer.current) window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setSettled({ ...live.current }), 200);
+    };
+    settle();
+    addEventListener("scroll", settle, { passive: true });
+    return () => {
+      removeEventListener("scroll", settle);
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, [liveActive, liveItem]);
+  const active = settled.active;
+  const activeItem = settled.item;
 
   // The bar sits on the active component's row (or the group's, before one
   // is reached), measured after the groups have finished opening.
