@@ -56,10 +56,7 @@ export function Section({
     <section id={id} className="uc-section">
       <header className="uc-section-head">
         <span className="uc-section-no">{String(no).padStart(2, "0")}</span>
-        <div>
-          <h2 className="uc-section-title">{ja}</h2>
-          <p className="uc-section-en">{title}</p>
-        </div>
+        <h2 className="uc-section-title">{ja}</h2>
       </header>
       <div className="uc-items">{children}</div>
     </section>
