@@ -36,7 +36,7 @@ export default function App() {
     <>
       <header className="ws-top" data-scrolled={scrolled || undefined}>
         <div className="mx-auto flex h-full max-w-[860px] items-center gap-3 px-4">
-          <h1 className="text-[15px] font-bold tracking-tight">UI コンポーネント</h1>
+          <h1 className="sr-only">UI コンポーネント</h1>
           <span className="flex-1" />
           <button type="button" onClick={onTheme} className="ws-iconbtn" aria-label={theme === "dark" ? "ライトにする" : "ダークにする"}>
             <span key={theme} className="ws-spin-in">
